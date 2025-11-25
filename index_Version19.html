@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Peaceful Period Music Player</title>
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+    body { 
+      font-family: sans-serif;
+      text-align: center;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #33aaff 0%, #d8e9fa 100%);
+    }
+    #bubble-canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+      display: block;
+    }
+    .main-content {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+    }
+    button { font-size: 2em; padding: 1em 2em; margin: 1em; }
+    select { font-size: 1.2em; margin: 1em 0; padding: 0.2em 1em;}
+    #currentTrack { font-size: 1em; color: #888; margin-top: 0.5em; }
+    #volumeControl { width: 300px; margin: 1em auto; display: block; }
+    #volumeValue { font-size: 1em; color: #333; }
+    h1 {
+      background: rgba(255,255,255,0.65);
+      border-radius: 18px;
+      display: inline-block;
+      padding: 0.3em 1.5em;
+      margin-bottom: 0.8em;
+      box-shadow: 0 2px 16px rgba(150,180,255,0.09);
+    }
+    .control-box {
+      background: rgba(255,255,255,0.6);
+      border-radius: 12px;
+      box-shadow: 0 1px 8px rgba(120,160,255,0.07);
+      padding: 1.5em 1.5em 1em 1.5em;
+      display: inline-block;
+      margin-bottom: 0.9em;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bubble-canvas"></canvas>
+  <div class="main-content">
+    <h1>Peaceful Period Music Player</h1>
+    <div class="control-box">
+      <button id="musicBtn" aria-label="Play Quiet Music">Play Quiet Music</button>
+      <br>
+      <label for="trackSelect"><b>Choose a 30-minute Quiet Track:</b></label>
+      <select id="trackSelect">
+        <option value="0">Track 1: Gentle Stream Meditation</option>
+        <option value="1">Track 2: Relaxing Piano Flow</option>
+        <option value="2">Track 3: Forest Atmosphere</option>
+        <option value="3">Track 4: Study Sounds</option>
+        <option value="4">Track 5: Deep Calm</option>
+        <option value="5">Track 6: Rain on Leaves</option>
+        <option value="6">Track 7: Ocean Peace</option>
+        <option value="7">Track 8: Serene Mornings</option>
+        <option value="8">Track 9: Twilight Relaxation</option>
+        <option value="9">Track 10: Night Focus</option>
+        <option value="10">Track 11: Mindful Breeze</option>
+        <option value="11">Track 12: Distant Thunder</option>
+        <option value="12">Track 13: Calm Waters</option>
+        <option value="13">Track 14: Ambient Rainforest</option>
+        <option value="14">Track 15: Soft Winds</option>
+      </select>
+      <div id="currentTrack"></div>
+      <label for="volumeControl">Volume:</label>
+      <input type="range" id="volumeControl" min="0" max="1" step="0.01" value="0.5" aria-label="Volume">
+      <span id="volumeValue">50%</span>
+      <audio id="audio" loop preload="auto" crossorigin="anonymous"></audio>
+    </div>
+  </div>
+  <script>
+    // ---------- Bubbles Animation ----------
+    const canvas = document.getElementById('bubble-canvas');
+    const ctx = canvas.getContext('2d');
+    let bubbles = [];
+    const numBubbles = 36;
+    const colors = [
+      'rgba(255,255,255,0.15)', 'rgba(173,216,230,0.14)', 'rgba(135,206,235,0.11)',
+      'rgba(224,255,255,0.16)', 'rgba(240,248,255,0.13)'
+    ];
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      if (bubbles.length > 0) {
+        bubbles.forEach(b => {
+          if(b.x > canvas.width) b.x = Math.random() * canvas.width;
+          if(b.y > canvas.height) b.y = Math.random() * canvas.height;
+        });
+      }
+    });
+    function randomBubble() {
+      const r = 18 + Math.random() * 34;
+      return {
+        x: Math.random() * canvas.width,
+        y: canvas.height + r + Math.random() * canvas.height,
+        radius: r,
+        speed: 0.3 + Math.random() * 0.8,
+        drift: (Math.random() - 0.5) * 0.6,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      };
+    }
+    function initBubbles() {
+      bubbles = [];
+      for (let i = 0; i < numBubbles; i++) {
+        bubbles.push(randomBubble());
+      }
+    }
+    initBubbles();
+    function drawBubbles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let b of bubbles) {
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+        ctx.fillStyle = b.color;
+        ctx.shadowColor = "#cfeafd";
+        ctx.shadowBlur = 18;
+        ctx.fill();
+        ctx.closePath();
+        ctx.beginPath();
+        ctx.arc(b.x - b.radius * 0.36, b.y - b.radius * 0.43, b.radius * 0.28, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        ctx.shadowBlur = 0;
+        ctx.fill();
+        ctx.closePath();
+      }
+      ctx.shadowBlur = 0;
+    }
+    function updateBubbles() {
+      for (let b of bubbles) {
+        b.y -= b.speed;
+        b.x += b.drift;
+        if (b.y < -b.radius || b.x < -b.radius || b.x > canvas.width + b.radius) {
+          Object.assign(b, randomBubble(), { y: canvas.height + b.radius });
+        }
+      }
+    }
+    function animate() { updateBubbles(); drawBubbles(); requestAnimationFrame(animate); }
+    animate();
+
+    // ----------- Music Player Logic -----------
+    const btn = document.getElementById('musicBtn');
+    const trackSelect = document.getElementById('trackSelect');
+    const audio = document.getElementById('audio');
+    const currentTrack = document.getElementById('currentTrack');
+    const volumeControl = document.getElementById('volumeControl');
+    const volumeValue = document.getElementById('volumeValue');
+    let playing = false;
+    audio.volume = volumeControl.value;
+    let userHasInteracted = false;
+
+    // You can replace these links with your real 30 minute files if you have them!
+    const tracks = [
+      { name: "Track 1: Gentle Stream Meditation", url: "https://cdn.pixabay.com/audio/2023/03/21/audio_12c7f96ed7.mp3" },
+      { name: "Track 2: Relaxing Piano Flow", url: "https://cdn.pixabay.com/audio/2023/03/21/audio_12c7f96ed7.mp3" },
+      { name: "Track 3: Forest Atmosphere", url: "https://cdn.pixabay.com/audio/2022/07/26/audio_124bfa3878.mp3" },
+      { name: "Track 4: Study Sounds", url: "https://cdn.pixabay.com/audio/2022/07/26/audio_124bfa3878.mp3" },
+      { name: "Track 5: Deep Calm", url: "https://cdn.pixabay.com/audio/2022/03/15/audio_115b10cb5a.mp3" },
+      { name: "Track 6: Rain on Leaves", url: "https://cdn.pixabay.com/audio/2022/11/16/audio_125c1919e2.mp3" },
+      { name: "Track 7: Ocean Peace", url: "https://cdn.pixabay.com/audio/2023/03/21/audio_12c7f96ed7.mp3" },
+      { name: "Track 8: Serene Mornings", url: "https://cdn.pixabay.com/audio/2022/11/16/audio_125c1919e2.mp3" },
+      { name: "Track 9: Twilight Relaxation", url: "https://cdn.pixabay.com/audio/2022/03/15/audio_115b10cb5a.mp3" },
+      { name: "Track 10: Night Focus", url: "https://cdn.pixabay.com/audio/2022/11/16/audio_125c1919e2.mp3" },
+      { name: "Track 11: Mindful Breeze", url: "https://cdn.pixabay.com/audio/2023/03/21/audio_12c7f96ed7.mp3" },
+      { name: "Track 12: Distant Thunder", url: "https://cdn.pixabay.com/audio/2022/11/16/audio_125c1919e2.mp3" },
+      { name: "Track 13: Calm Waters", url: "https://cdn.pixabay.com/audio/2022/03/15/audio_115b10cb5a.mp3" },
+      { name: "Track 14: Ambient Rainforest", url: "https://cdn.pixabay.com/audio/2022/07/26/audio_124bfa3878.mp3" },
+      { name: "Track 15: Soft Winds", url: "https://cdn.pixabay.com/audio/2022/03/15/audio_115b10cb5a.mp3" }
+    ];
+
+    let currentTrackIdx = 0;
+    function setTrack(idx) {
+      audio.src = tracks[idx].url;
+      currentTrack.textContent = "Now playing: " + tracks[idx].name;
+      currentTrackIdx = idx;
+    }
+    setTrack(0);
+
+    btn.addEventListener('click', () => {
+      userHasInteracted = true;
+      if (!playing) {
+        audio.volume = volumeControl.value;
+        audio.play().then(() => {
+          btn.textContent = 'Stop Music';
+          playing = true;
+        }).catch(() => {
+          btn.textContent = 'Play Quiet Music';
+          playing = false;
+        });
+      } else {
+        audio.pause();
+        audio.currentTime = 0;
+        btn.textContent = 'Play Quiet Music';
+        playing = false;
+      }
+    });
+
+    trackSelect.addEventListener('change', function() {
+      setTrack(this.value);
+      if (playing || userHasInteracted) {
+        audio.currentTime = 0;
+        audio.volume = volumeControl.value;
+        audio.play().then(()=>{
+          btn.textContent = 'Stop Music';
+          playing = true;
+        }).catch(()=>{
+          playing = false;
+          btn.textContent = 'Play Quiet Music';
+        });
+      }
+    });
+
+    volumeControl.addEventListener('input', function() {
+      audio.volume = this.value;
+      volumeValue.textContent = Math.round(this.value * 100) + "%";
+    });
+
+    document.body.addEventListener('touchstart', function onTouch() {
+      userHasInteracted = true;
+      document.body.removeEventListener('touchstart', onTouch);
+    });
+  </script>
+</body>
+</html>
